@@ -5,7 +5,7 @@ rule bcftools_concat_chunks:
             chunk=chunklist,
         ),
     output:
-        bcf=temp("<results>/bcfs/bcftools-{hwe}/{mapper}_bcftools-{hwe}_raw.bcf"),
+        bcf="<results>/bcfs/bcftools-{hwe}/{mapper}_bcftools-{hwe}_raw.bcf",
     benchmark:
         "<benchmarks>/bcftools_concat/{mapper}_bcftools-{hwe}.log"
     wildcard_constraints:
@@ -49,7 +49,7 @@ rule gatk_concat_chunks:
             chunk=chunklist,
         ),
     output:
-        bcf=temp("<results>/bcfs/{caller}/{mapper}_{caller}_raw.bcf"),
+        bcf="<results>/bcfs/{caller}/{mapper}_{caller}_raw.bcf",
     benchmark:
         "<benchmarks>/{caller}_concat/{mapper}_{caller}.log"
     wildcard_constraints:
