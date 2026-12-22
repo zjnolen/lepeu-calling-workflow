@@ -134,14 +134,3 @@ snakemake --sdm conda --config dataset="csemiargus" --profile profiles/lepeu-lun
 Feel free to copy this profile to a new folder and edit the config file
 to adapt it to your cluster. Then load it when you run snakemake with the
 same `--profile` option.
-
-## Notes
-
-The `gatk-gpu` caller which uses parabricks is somewhat locked down to LUNARC, with code
-that hard codes paths and uses expectations for the node local storage that might make it
-perform poorly on other systems (e.g. that each job has a unique temp folder coded to $TMPDIR).
-This is to put everything into one job and avoid writing intermediate files to the shared disk,
-saving space and time. If running on another system `gatk` is likely the better option, as it
-avoids these hard codes, but it's slower. You can also try adapting the rule to your system if
-you have GPUs available. I will try to make it more adaptable once I better understand
-[this Snakemake feature](https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html#auto-grouping-via-temp-files-upon-remote-execution).

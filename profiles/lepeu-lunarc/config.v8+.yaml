@@ -13,3 +13,12 @@ default-resources:
 
 # if you need to change resources for certain rules, see snakemakes docs for how to add this here: https://snakemake.readthedocs.io/en/stable/executing/cli.html#profile-yaml-files
 # if you need more SLURM options, look at snakemake slurm plugin: https://snakemake.github.io/snakemake-plugin-catalog/plugins/executor/slurm.html
+set-resources: # set partition to cluster's GPU partition (won't work on arrhenius for now)
+  ngm_map_gpu:
+    - slurm_partition="gpua100i"
+  haplotype_caller_gvcf_gpu:
+    - slurm_partition="gpua100i"
+
+set-threads: # set threads to threads on your GPU partition given to 1 GPU (won't work on arrhenius for now)
+  ngm_map_gpu: 48
+  haplotype_caller_gvcf_gpu: 48

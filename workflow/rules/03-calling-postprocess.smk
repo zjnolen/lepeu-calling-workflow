@@ -53,7 +53,7 @@ rule gatk_concat_chunks:
     benchmark:
         "<benchmarks>/{caller}_concat/{mapper}_{caller}.log"
     wildcard_constraints:
-        caller="gatk|gatk-gpu",
+        caller="gatk",
     conda:
         "../envs/bcftools.yaml"
     threads: 2
@@ -65,35 +65,13 @@ rule gatk_concat_chunks:
         """
 
 
-rule bcftools_normalize:
-    input:
-        bcf="<results>/bcfs/{caller}/{mapper}_{caller}_raw.bcf",
-        ref=f"<results>/ref/{genome}",
-        fai=f"<results>/ref/{genome}.fai",
-    output:
-        bcf="<results>/bcfs/{caller}/{mapper}_{caller}_raw-normed.bcf",
-        idx="<results>/bcfs/{caller}/{mapper}_{caller}_raw-normed.bcf.csi",
-    benchmark:
-        "<benchmarks>/{caller}_normalize/{mapper}_{caller}_normalize.log"
-    conda:
-        "../envs/bcftools.yaml"
-    threads: 2
-    resources:
-        runtime="1d",
-    shell:
-        """
-        bcftools norm -a -f {input.ref} --threads {threads} -Ob {input.bcf} >{output.bcf}
-        bcftools index -o {output.idx} {output.bcf}
-        """
-
-
 rule bcftools_stats:
     input:
         "<results>/bcfs/{caller}/{mapper}_{caller}_{form}.bcf",
     output:
-        "<results>/bcfs/{caller}/{mapper}_{caller}_{form}.bcf.stats",
+        "<results>/qc/bcfstats/{mapper}_{caller}_{form}.bcf.stats",
     wildcard_constraints:
-        form="raw|raw-normed",
+        form="raw",
     conda:
         "../envs/bcftools.yaml"
     threads: 1

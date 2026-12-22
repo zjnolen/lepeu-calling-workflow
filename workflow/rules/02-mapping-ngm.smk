@@ -85,9 +85,7 @@ rule ngm_map_gpu:
         "../envs/ngm.yaml"
     threads: 24
     resources:
-        nodes=1,
         gpu=1,
-        slurm_partition="gpua100i",
         runtime="1d",
     params:
         extra=get_ngm_extra,

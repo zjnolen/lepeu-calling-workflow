@@ -12,19 +12,52 @@ include: "rules/03-calling-postprocess.smk"
 
 wildcard_constraints:
     mapper="bwamem2|minibwa|ngm|ngm-gpu",
-    caller="bcftools-cohort|bcftools-nohwe|freebayes|gatk-gpu|gatk",
+    caller="bcftools-cohort|bcftools-nohwe|freebayes|gatk",
     chunk="[0-9]+"
 
 rule all:
     input:
         collect(
-            "<results>/bcfs/{caller}/{mapper}_{caller}_raw-normed.bcf",
+            "<results>/bcfs/{caller}/{mapper}_{caller}_raw.bcf",
             mapper=config["mappers"],
-            caller=config["callers"],
+            caller=["gatk" if x == "gatk-gpu" else x for x in config["callers"]],
         ),
-        "<results>/qc_report.html"
+        "<results>/qc/mapper_qc_report.html",
+        "<results>/qc/raw_qc_report.html",
 
-rule multiqc:
+
+# rule multiqc:
+#     input:
+#         collect(
+#             [
+#                 "<results>/bams/qc/riker/{sample}_{mapper}.alignment-metrics.txt",
+#                 "<results>/bams/qc/riker/{sample}_{mapper}.base-distribution-by-cycle.txt",
+#                 "<results>/bams/qc/riker/{sample}_{mapper}.isize-histogram.txt",
+#                 "<results>/bams/qc/riker/{sample}_{mapper}.isize-metrics.txt",
+#                 "<results>/bams/qc/riker/{sample}_{mapper}.mean-quality-by-cycle.txt",
+#                 "<results>/bams/qc/riker/{sample}_{mapper}.quality-score-distribution.txt",
+#                 "<results>/bams/qc/riker/{sample}_{mapper}.gcbias-detail.txt",
+#                 "<results>/bams/qc/riker/{sample}_{mapper}.gcbias-summary.txt",
+#                 "<results>/bams/qc/riker/{sample}_{mapper}.wgs-coverage.txt",
+#                 "<results>/bams/qc/riker/{sample}_{mapper}.wgs-metrics.txt",
+#                 "<results>/bcfs/{caller}/{mapper}_{caller}_raw.bcf.stats",
+#             ],
+#             mapper=config["mappers"],
+#             caller=["gatk" if x == "gatk-gpu" else x for x in config["callers"]],
+#             sample=samples.index.tolist()
+#         ),
+#     output:
+#         "<results>/qc_report.html"
+#     log:
+#         "<logs>/multiqc/qc_report.log"
+#     params:
+#         use_input_files_only=True,
+#         extra="--verbose"
+#     wrapper:
+#         "v9.15.0/bio/multiqc"
+
+
+rule mapper_multiqc:
     input:
         collect(
             [
@@ -38,16 +71,35 @@ rule multiqc:
                 "<results>/bams/qc/riker/{sample}_{mapper}.gcbias-summary.txt",
                 "<results>/bams/qc/riker/{sample}_{mapper}.wgs-coverage.txt",
                 "<results>/bams/qc/riker/{sample}_{mapper}.wgs-metrics.txt",
-                "<results>/bcfs/{caller}/{mapper}_{caller}_raw-normed.bcf.stats",
             ],
             mapper=config["mappers"],
-            caller=config["callers"],
-            sample=samples.index.tolist()
+            sample=samples.index.tolist(),
         ),
     output:
-        "<results>/qc_report.html"
+        "<results>/qc/mapper_qc_report.html",
     log:
         "<logs>/multiqc/qc_report.log"
+    params:
+        use_input_files_only=True,
+        extra="--verbose"
+    wrapper:
+        "v9.15.0/bio/multiqc"
+
+
+rule raw_vcf_multiqc:
+    input:
+        collect(
+            [
+                "<results>/qc/bcfstats/{mapper}_{caller}_raw.bcf.stats",
+            ],
+            mapper=config["mappers"],
+            caller=["gatk" if x == "gatk-gpu" else x for x in config["callers"]],
+        ),
+        config="config/multiqc.yaml",
+    output:
+        "<results>/qc/raw_qc_report.html",
+    log:
+        "<logs>/multiqc/raw_qc_report.log"
     params:
         use_input_files_only=True,
         extra="--verbose"
