@@ -1,0 +1,2 @@
+sample	unit	lib	platform	fq1	fq2
+picarus1	unit1	lib1	ILLUMINA	/path/to/sample.R1.fastq.gz	/path/to/sample.R2.fastq.gz
